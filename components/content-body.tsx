@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import type { PortableTextBlock } from "@portabletext/types";
+import type { ContentImage } from "@/lib/types";
+import { isPaymentBadge } from "@/lib/payment";
+import { PaymentQr } from "./payment-qr";
 import { Video } from "./video";
 
 export function bodyHeadings(body: PortableTextBlock[]) {
@@ -54,7 +57,11 @@ const components: PortableTextComponents = {
         <figure className="content-figure">
           <Image
             src={src}
-            alt={value.alt || "Astrology illustration"}
+            alt={
+              isPaymentBadge(value)
+                ? "Visa, Mastercard and PayUmoney payment options"
+                : value.alt || "Astrology illustration"
+            }
             width={Number(value.width) || 1000}
             height={Number(value.height) || 750}
             sizes="(max-width: 760px) 90vw, 700px"
@@ -84,10 +91,34 @@ const components: PortableTextComponents = {
   },
 };
 
-export function ContentBody({ body }: { body: PortableTextBlock[] }) {
+export function ContentBody({
+  body,
+  paymentQr,
+}: {
+  body: PortableTextBlock[];
+  paymentQr?: ContentImage;
+}) {
+  const imageRenderer = components.types?.contentImage;
+  const bodyComponents: PortableTextComponents = {
+    ...components,
+    types: {
+      ...components.types,
+      contentImage: (props) => {
+        const ImageRenderer = imageRenderer;
+        return (
+          <>
+            {ImageRenderer && <ImageRenderer {...props} />}
+            {paymentQr?.src && isPaymentBadge(props.value) && (
+              <PaymentQr image={paymentQr} />
+            )}
+          </>
+        );
+      },
+    },
+  };
   return (
     <div className="article-prose">
-      <PortableText value={body} components={components} />
+      <PortableText value={body} components={bodyComponents} />
     </div>
   );
 }

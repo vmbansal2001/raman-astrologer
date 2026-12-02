@@ -13,35 +13,40 @@ paths:
         - in: path
           name: formId
           required: true
-          schema: {type: string}
+          schema: { type: string }
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [name, message, enquiry_type, preferred_contact, consent]
+              required:
+                [name, message, enquiry_type, preferred_contact, consent]
               properties:
-                name: {type: string}
-                email: {type: string}
-                phone: {type: string}
-                message: {type: string}
-                enquiry_type: {type: string}
-                preferred_contact: {type: string}
-                consent: {type: string}
+                name: { type: string }
+                email: { type: string }
+                phone: { type: string }
+                message: { type: string }
+                enquiry_type:
+                  {
+                    type: string,
+                    enum: [consultation, service, remedy, course, general],
+                  }
+                preferred_contact: { type: string }
+                consent: { type: string }
       responses:
-        '200':
+        "200":
           description: Accepted submission
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  ok: {type: boolean}
-              example: {ok: true}
-        '400':
+                  ok: { type: boolean }
+              example: { ok: true }
+        "400":
           description: Invalid submission
-        '429':
+        "429":
           description: Provider rate limit
-        '500':
+        "500":
           description: Provider failure

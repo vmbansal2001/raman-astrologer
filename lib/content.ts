@@ -9,30 +9,42 @@ import type {
   SiteSettings,
   Topic,
 } from "./types";
-import { site, articleTopics, consultationTopics, remedyTopics } from "./site";
+import {
+  site,
+  articleTopics,
+  consultationTopics,
+  remedyTopics,
+  serviceTopics,
+} from "./site";
 import { client } from "@/sanity/lib/client";
 import { live } from "@/sanity/lib/live";
 
 export const assets = siteAssets as Record<string, ContentImage>;
-const typesQuery = '_type in ["article", "consultation", "remedy"]';
-const imageProjection =
-  'image{...,"src":coalesce(image.asset->url,src),"width":coalesce(image.asset->metadata.dimensions.width,width),"height":coalesce(image.asset->metadata.dimensions.height,height)}';
+const typesQuery = '_type in ["article", "consultation", "remedy", "service"]';
+const imageFields =
+  'alt,"src":coalesce(image.asset->url,src),"width":coalesce(image.asset->metadata.dimensions.width,width),"height":coalesce(image.asset->metadata.dimensions.height,height)';
+const imageProjection = `image{${imageFields}}`;
 const summaryProjection = `{"id":coalesce(id,_id),legacyId,"type":_type,title,"slug":slug.current,path,legacyPath,category,categoryTitle,excerpt,publishedAt,updatedAt,readingMinutes,${imageProjection},"tags":coalesce(tags,[]),planet,sign,house,sensitive,"searchText":title + " " + coalesce(excerpt,"") + " " + pt::text(body)}`;
 
 function normalize<T extends ContentSummary>(entry: T): T {
   const categoryTitle =
-    [...articleTopics, ...consultationTopics, ...remedyTopics].find(
-      (topic) => topic.slug === entry.category,
-    )?.title ||
+    [
+      ...articleTopics,
+      ...consultationTopics,
+      ...remedyTopics,
+      ...serviceTopics,
+    ].find((topic) => topic.slug === entry.category)?.title ||
     entry.categoryTitle ||
     "The journal";
   const path =
     entry.path ||
     (entry.type === "article"
       ? `/blog/${entry.slug}/`
-      : entry.type === "consultation"
-        ? `/consultations/${entry.slug}/`
-        : `/remedies/${entry.category}/${entry.slug}/`);
+      : entry.type === "service"
+        ? `/services/${entry.slug}/`
+        : entry.type === "consultation"
+          ? `/consultations/${entry.slug}/`
+          : `/remedies/${entry.category}/${entry.slug}/`);
   return {
     ...entry,
     path,
@@ -115,7 +127,7 @@ export const getEntryByPath = cache(async (pathname: string) => {
 
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const remote = await fetchCms<Partial<SiteSettings>>(
-    '*[_type == "siteSettings"][0]',
+    `*[_type == "siteSettings"][0]{...,paymentQr{${imageFields}}}`,
   );
   return {
     ...site,
@@ -130,7 +142,7 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
 export const getSingleton = cache(
   async <T>(type: string, fallback: T): Promise<T> => {
     const remote = await fetchCms<T>(
-      `*[_type == $type][0]{...,${imageProjection},photo{...,"src":coalesce(image.asset->url,src),"width":coalesce(image.asset->metadata.dimensions.width,width),"height":coalesce(image.asset->metadata.dimensions.height,height)}}`,
+      `*[_type == $type][0]{...,${imageProjection},photo{alt,"src":coalesce(image.asset->url,src),"width":coalesce(image.asset->metadata.dimensions.width,width),"height":coalesce(image.asset->metadata.dimensions.height,height)}}`,
       { type },
     );
     return remote
@@ -179,6 +191,7 @@ export function normalizeSearch(text: string) {
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\b(kundali|kundli)\b/g, "kundli")
     .replace(/\b(prashna|horary)\b/g, "prashna")
+    .replace(/\b(shalaka|shalakha)\b/g, "shalakha")
     .replace(/\b(saade|saadhe|sadi|sade)\s+(sati|sathi|saati)\b/g, "sade sati")
     .replace(/\b(dosh|dosha)\b/g, "dosha")
     .replace(/\b(career|job|promotion|promotions)\b/g, "career")

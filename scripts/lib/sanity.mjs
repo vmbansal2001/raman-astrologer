@@ -46,7 +46,7 @@ export async function fetchSanity(query, params = {}) {
 
 export async function getPublishedContent() {
   const entries = await fetchSanity(
-    '*[_type in ["article", "consultation", "remedy"]] | order(publishedAt desc, _id asc){"id":coalesce(id,_id),legacyId,"type":_type,title,"slug":slug.current,category,path,publishedAt}',
+    '*[_type in ["article", "consultation", "remedy", "service"]] | order(publishedAt desc, _id asc){"id":coalesce(id,_id),legacyId,"type":_type,title,"slug":slug.current,category,path,publishedAt}',
   );
   return entries.map((entry) => ({
     ...entry,
@@ -54,8 +54,10 @@ export async function getPublishedContent() {
       entry.path ||
       (entry.type === "article"
         ? `/blog/${entry.slug}/`
-        : entry.type === "consultation"
-          ? `/consultations/${entry.slug}/`
-          : `/remedies/${entry.category}/${entry.slug}/`),
+        : entry.type === "service"
+          ? `/services/${entry.slug}/`
+          : entry.type === "consultation"
+            ? `/consultations/${entry.slug}/`
+            : `/remedies/${entry.category}/${entry.slug}/`),
   }));
 }

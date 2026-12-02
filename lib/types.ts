@@ -9,12 +9,12 @@ export interface ContentImage {
 
 export interface ContentSummary {
   id: string;
-  legacyId: number;
-  type: "consultation" | "remedy" | "article";
+  legacyId?: number;
+  type: "consultation" | "remedy" | "article" | "service";
   title: string;
   slug: string;
   path: string;
-  legacyPath: string;
+  legacyPath?: string;
   category: string;
   categoryTitle: string;
   excerpt: string;
@@ -47,6 +47,7 @@ export interface SiteSettings {
   navigation?: { title: string; href: string }[];
   seoTitle?: string;
   seoDescription?: string;
+  paymentQr?: ContentImage;
   name: string;
   email: string;
   phone: string;
@@ -55,4 +56,21 @@ export interface SiteSettings {
   city: string;
   heroTitle: string;
   heroDescription: string;
+}
+
+export interface BabyName {
+  id: string;
+  name: string;
+  devanagari: string;
+  gender: "boy" | "girl" | "unisex";
+  meaning: string;
+}
+
+export interface RamShalakhaReading {
+  id: string;
+  order: number;
+  verse: string;
+  title: string;
+  meaning: string;
+  reflection: string;
 }

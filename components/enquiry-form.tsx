@@ -157,17 +157,21 @@ export function EnquiryForm({
                 setOffering("");
               }}
             >
-              {["consultation", "remedy", "course", "general"].map((value) => (
-                <option key={value} value={value}>
-                  {value === "general"
-                    ? "A general question"
-                    : value === "remedy"
-                      ? "A traditional remedy"
-                      : value === "course"
-                        ? "Learning astrology"
-                        : "A consultation"}
-                </option>
-              ))}
+              {["consultation", "service", "remedy", "course", "general"].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {value === "general"
+                      ? "A general question"
+                      : value === "remedy"
+                        ? "A traditional remedy"
+                        : value === "service"
+                          ? "An astrology service"
+                          : value === "course"
+                            ? "Learning astrology"
+                            : "A consultation"}
+                  </option>
+                ),
+              )}
             </select>
           </div>
         </div>
@@ -178,7 +182,9 @@ export function EnquiryForm({
                 ? "Course"
                 : type === "remedy"
                   ? "Remedy"
-                  : "Consultation topic"}
+                  : type === "service"
+                    ? "Service"
+                    : "Consultation topic"}
             </label>
             <select
               id="enquiry-offering"
@@ -272,7 +278,9 @@ export function EnquiryForm({
           />
           {error("message")}
         </div>
-        {(type === "consultation" || type === "remedy") && (
+        {(type === "consultation" ||
+          type === "service" ||
+          type === "remedy") && (
           <details className="birth-details">
             <summary>
               Add birth information<span>Optional at this stage</span>

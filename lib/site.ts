@@ -3,7 +3,7 @@ import type { SiteSettings, Topic } from "./types";
 export const site: SiteSettings = {
   name: "Acharya Raman Kamra",
   email: "ramanjiastrologer@gmail.com",
-  phone: "+91 99113 51351",
+  phone: "+91 9911 351 351",
   alternatePhone: "+91 81302 01201",
   whatsapp: "919911351351",
   city: "Gurugram, India",
@@ -20,11 +20,35 @@ export function absoluteUrl(value: string) {
 }
 export const navigation = [
   { title: "Consultations", href: "/consultations/" },
+  { title: "Services", href: "/services/" },
   { title: "Remedies", href: "/remedies/" },
   { title: "Learn astrology", href: "/learn-astrology/" },
   { title: "Articles", href: "/blog/" },
   { title: "About", href: "/about/" },
   { title: "Contact", href: "/contact/" },
+];
+
+export const serviceTopics: Topic[] = [
+  {
+    slug: "names-and-traditions",
+    title: "Names & traditions",
+    description:
+      "Thoughtful names, traditional readings, and a moment for reflection.",
+    icon: "heart",
+  },
+  {
+    slug: "personal-readings",
+    title: "Personal readings",
+    description: "Explore your chart and arrange a personal conversation.",
+    icon: "compass",
+  },
+  {
+    slug: "reports-and-planning",
+    title: "Reports & planning",
+    description:
+      "Traditional perspectives for the week, the year, and your working life.",
+    icon: "book",
+  },
 ];
 
 export const consultationTopics: Topic[] = [

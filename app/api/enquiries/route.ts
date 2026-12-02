@@ -163,7 +163,7 @@ export async function POST(request: Request) {
             ? `${origin}${offering.path}`
             : `${origin}/contact/`,
           consent: "Enquiry response consent provided",
-          _subject: `${enquiry.type === "course" ? "Course" : enquiry.type === "remedy" ? "Remedy" : "Consultation"} enquiry — Raman Astrologer`,
+          _subject: `${enquiry.type === "course" ? "Course" : enquiry.type === "service" ? "Service" : enquiry.type === "remedy" ? "Remedy" : "Consultation"} enquiry — Raman Astrologer`,
         }),
         signal: AbortSignal.timeout(10000),
         cache: "no-store",

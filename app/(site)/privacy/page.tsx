@@ -59,9 +59,9 @@ export default async function Privacy() {
             contents and birth details are not sent to those analytics events.
           </p>
           <p>
-            Videos load from their external provider when you choose to play
-            them. Those providers may receive information about your connection
-            when the player loads.
+            The introduction video is served by this website. YouTube videos
+            load from YouTube when you choose to play them. That provider may
+            receive information about your connection when its player loads.
           </p>
           <h2>Access and your choices</h2>
           <p>

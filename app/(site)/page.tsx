@@ -20,6 +20,8 @@ import { metadataFor, JsonLd } from "@/lib/seo";
 import { ArticleCard, Eyebrow, OfferingCard, Process } from "@/components/ui";
 import { Icon, SunMark, ZodiacWheel } from "@/components/icons";
 import { TrackedLink } from "@/components/tracked-link";
+import { HeroSocials } from "@/components/hero-socials";
+import { CredentialCard } from "@/components/credential-card";
 
 export async function generateMetadata() {
   const settings = await getSettings();
@@ -41,6 +43,9 @@ export default async function HomePage() {
   const medalImage =
     credentials.find((credential) => credential.id === "medal")?.image ||
     assets.medal;
+  const homeCredentials = credentials.filter(
+    (credential) => credential.showOnHomepage,
+  );
   const featured = [11, 664, 739, 9, 631, 893]
     .map((id) => entries.find((entry) => entry.legacyId === id)!)
     .filter(Boolean);
@@ -127,6 +132,7 @@ export default async function HomePage() {
                 <small>Jyotish Acharya · Gurugram, India</small>
               </span>
             </div>
+            <HeroSocials />
           </div>
           <div className="hero-art">
             <ZodiacWheel className="hero-wheel" />
@@ -142,12 +148,13 @@ export default async function HomePage() {
               />
             </div>
             <div className="hero-seal">
-              <span>
-                ROOTED IN
+              <span className="hero-seal-number">
+                20<span>+</span>
+              </span>
+              <span className="hero-seal-label">
+                Years of
                 <br />
-                <strong>20+</strong>
-                <br />
-                YEARS OF PRACTICE
+                practice
               </span>
             </div>
             <div className="hero-caption">
@@ -275,6 +282,37 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      {homeCredentials.length > 0 && (
+        <section
+          className="section credentials-section home-credentials"
+          id="credentials"
+          aria-labelledby="home-credentials-heading"
+        >
+          <div className="container">
+            <div className="section-heading">
+              <div>
+                <Eyebrow>THE CREDENTIALS BEHIND THE PRACTICE</Eyebrow>
+                <h2 id="home-credentials-heading">
+                  Qualifications & <em>recognition.</em>
+                </h2>
+                <p>
+                  Explore Acharya Raman’s formal study and documented
+                  recognition through original certificates and photographs.
+                </p>
+              </div>
+              <Link className="text-link" href="/about/#credentials">
+                View all credentials
+                <Icon name="arrow-up" size={18} />
+              </Link>
+            </div>
+            <div className="credentials-grid">
+              {homeCredentials.map((credential) => (
+                <CredentialCard credential={credential} key={credential.id} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
       <section className="section process-section">
         <div className="container">
           <div className="section-heading centered">

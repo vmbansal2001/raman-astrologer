@@ -16,7 +16,7 @@
     "@tailwindcss/postcss": "^4.3.3",
     "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.65.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "next-sanity": "^13.4.0",
     "postcss": "^8.5.32",
     "react": "^19.3.1",
@@ -32,7 +32,7 @@
     "@types/react-dom": "^19",
     "cheerio": "^1.2.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
@@ -41,6 +41,9 @@
     "node": "24.x"
   },
   "overrides": {
+    "minimatch@^10.0.0": "^11.0.8",
+    "tar@^7.0.0": "^8.0.5",
+    "ws@^8.0.0": "^8.23.1",
     "js-yaml@^3.0.0": "^3.15.2",
     "smol-toml@^1.0.0": "^1.9.1",
     "undici@^7.0.0": "^7.30.1"

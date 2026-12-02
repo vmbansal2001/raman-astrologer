@@ -84,7 +84,9 @@ export default async function About() {
             A personal <em>introduction.</em>
           </h2>
           <Video
-            url="https://video.wordpress.com/embed/GorbkLtS"
+            url="/videos/introduction.mp4"
+            poster="/videos/introduction-poster.jpg"
+            duration="38 seconds"
             title="An introduction to Acharya Raman"
           />
         </div>

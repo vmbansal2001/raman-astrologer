@@ -6,7 +6,7 @@ import { PageIntro, Pagination } from "@/components/ui";
 import { Icon } from "@/components/icons";
 export const metadata = metadataFor(
   "Search the practice and journal",
-  "Find consultations, traditional remedies, courses, and Vedic astrology articles.",
+  "Find consultations, baby names, astrology services, traditional remedies, and Vedic astrology articles.",
   "/search/",
   { noindex: true },
 );
@@ -29,7 +29,7 @@ export default async function Search({
             Find a little <em>perspective.</em>
           </>
         }
-        description="Search the full practice: consultation topics, remedies, and the knowledge journal."
+        description="Search the full practice: consultation topics, astrology services, remedies, and the knowledge journal."
         breadcrumbs={[{ title: "Search" }]}
       >
         <form
@@ -72,7 +72,9 @@ export default async function Search({
                       ? "Journal"
                       : entry.type === "remedy"
                         ? "Remedy"
-                        : "Consultation"}
+                        : entry.type === "service"
+                          ? "Service"
+                          : "Consultation"}
                   </span>
                   <div>
                     <h2>{entry.title}</h2>

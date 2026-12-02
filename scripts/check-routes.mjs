@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 import { load } from "cheerio";
-import { getPublishedContent } from "./lib/sanity.mjs";
+import { fetchSanity, getPublishedContent } from "./lib/sanity.mjs";
 const base = process.env.TEST_SITE_URL || "http://127.0.0.1:3001";
 const read = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 const index = await getPublishedContent(),
@@ -10,11 +10,18 @@ const index = await getPublishedContent(),
   media = await read("content/legacy-media.json"),
   mediaRedirects = await read("content/media-redirects.json"),
   tags = await read("content/tag-index.json");
+const paymentQrUrl = await fetchSanity(
+  '*[_type == "siteSettings"][0].paymentQr.image.asset->url',
+);
+const homepageCredentials = await fetchSanity(
+  '*[_type == "credential" && showOnHomepage == true]{title}',
+);
 const canonicalPages = [
   "/",
   "/about/",
   "/contact/",
   "/consultations/",
+  "/services/",
   "/remedies/",
   "/learn-astrology/",
   "/blog/",
@@ -23,6 +30,7 @@ const canonicalPages = [
 ];
 const failures = [];
 let contentChecked = 0,
+  paymentQrPagesChecked = 0,
   redirectsChecked = 0,
   imageAliasesChecked = 0,
   resourcesChecked = 0;
@@ -53,10 +61,30 @@ async function get(path) {
     signal: AbortSignal.timeout(20000),
   });
 }
+function assertIndependentOfWordPress(html, path) {
+  assert(
+    !/https?:[^\s"<>]*(?:wordpress\.com|wp\.com|videopress\.com|gravatar\.com)/i.test(
+      html,
+    ),
+    `Page includes a WordPress-hosted URL: ${path}`,
+  );
+}
 await parallel(index, async (entry) => {
   const response = await get(entry.path);
   assert.equal(response.status, 200, entry.path);
-  const $ = load(await response.text());
+  const html = await response.text();
+  assertIndependentOfWordPress(html, entry.path);
+  const $ = load(html);
+  const paymentBadges = $(
+    'img[alt="Visa, Mastercard and PayUmoney payment options"]',
+  ).length;
+  const paymentQr = $(".payment-qr");
+  assert.equal(paymentQr.length, paymentQrUrl ? paymentBadges : 0, entry.path);
+  if (paymentQr.length) {
+    assert.equal(paymentQr.find("img").attr("src"), paymentQrUrl, entry.path);
+    assert.equal(paymentQr.find("a").attr("href"), paymentQrUrl, entry.path);
+    paymentQrPagesChecked++;
+  }
   assert.equal($("h1").length, 1);
   assert.equal($("h1").text().trim(), entry.title);
   assert.equal(
@@ -71,6 +99,18 @@ await parallel(index, async (entry) => {
         .get()
         .some((item) => item["@type"] === "Article"),
     );
+  if (entry.type === "service") {
+    assert(
+      $("script[type='application/ld+json']")
+        .map((_, node) => JSON.parse($(node).text()))
+        .get()
+        .some((item) => ["Service", "WebApplication"].includes(item["@type"])),
+    );
+    if (entry.slug === "baby-names")
+      assert($(".baby-name-card").length > 0, "Names must be server-rendered");
+    if (entry.slug === "ram-shalakha")
+      assert.equal($(".ram-grid button").length, 225);
+  }
   contentChecked++;
   if (contentChecked % 150 === 0)
     console.log(`Checked ${contentChecked}/${index.length} content pages`);
@@ -78,10 +118,30 @@ await parallel(index, async (entry) => {
 await parallel(canonicalPages, async (path) => {
   const response = await get(path);
   assert.equal(response.status, 200, path);
-  const $ = load(await response.text());
+  const html = await response.text();
+  assertIndependentOfWordPress(html, path);
+  const $ = load(html);
   assert.equal($("h1").length, 1, path);
   assert.equal(new URL($("link[rel=canonical]").attr("href")).pathname, path);
   assert($("meta[name=description]").attr("content"), path);
+  if (path === "/") {
+    const section = $(".home-credentials");
+    assert.equal(
+      section.find(".credential").length,
+      homepageCredentials.length,
+    );
+    for (const credential of homepageCredentials)
+      assert(
+        section.text().includes(credential.title),
+        `Homepage credential missing: ${credential.title}`,
+      );
+    if (homepageCredentials.length)
+      assert.equal(section.find("a[href='/about/#credentials']").length, 1);
+  }
+  assert(
+    $("header a[href='/services/']").length > 0,
+    `Services missing from navigation: ${path}`,
+  );
 });
 const checkedPages = new Set([
   ...index.map((entry) => entry.path),
@@ -229,12 +289,13 @@ for (const route of [
 const sitemap = await get("/sitemap.xml");
 assert.equal(sitemap.status, 200);
 const sitemapUrls = ((await sitemap.text()).match(/<url>/g) || []).length;
-assert.equal(sitemapUrls, index.length + 24);
+assert.equal(sitemapUrls, index.length + 25);
 assert.equal((await get("/robots.txt")).status, 200);
 assert.equal((await get("/opengraph-image/")).status, 200);
 await fs.mkdir("test-results", { recursive: true });
 const report = {
   contentPagesChecked: contentChecked,
+  paymentQrPagesChecked,
   canonicalPagesChecked: canonicalPages.length,
   redirectsChecked,
   legacyMediaPathsChecked: resourcesChecked,

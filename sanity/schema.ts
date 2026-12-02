@@ -1,5 +1,11 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { articleTopics, consultationTopics, remedyTopics } from "@/lib/site";
+import {
+  articleTopics,
+  consultationTopics,
+  remedyTopics,
+  serviceTopics,
+} from "@/lib/site";
+import { resolveVideoSource } from "@/lib/video";
 
 const imageFields = [
   defineField({
@@ -74,9 +80,19 @@ const video = defineType({
     }),
     defineField({
       name: "url",
-      title: "YouTube or VideoPress address",
+      title: "YouTube or hosted MP4 address",
       type: "url",
-      validation: (rule) => rule.required().uri({ scheme: ["https"] }),
+      description:
+        "Use a YouTube link, a Sanity-hosted MP4, or a local /videos/ or /assets/videos/ MP4 address.",
+      validation: (rule) =>
+        rule
+          .required()
+          .uri({ scheme: ["https"], allowRelative: true })
+          .custom(
+            (value) =>
+              (typeof value === "string" && !!resolveVideoSource(value)) ||
+              "Choose a YouTube video or a hosted MP4 address.",
+          ),
     }),
   ],
   preview: { select: { title: "title", subtitle: "url" } },
@@ -165,15 +181,17 @@ const body = defineField({
 });
 
 function contentType(
-  name: "article" | "consultation" | "remedy",
+  name: "article" | "consultation" | "remedy" | "service",
   title: string,
 ) {
   const topics =
     name === "article"
       ? articleTopics
-      : name === "consultation"
-        ? consultationTopics
-        : remedyTopics;
+      : name === "service"
+        ? serviceTopics
+        : name === "consultation"
+          ? consultationTopics
+          : remedyTopics;
   return defineType({
     name,
     title,
@@ -217,11 +235,11 @@ function contentType(
         type: "imageData",
       }),
       body,
-      ...(name === "consultation"
+      ...(name === "consultation" || name === "service"
         ? [
             defineField({
               name: "questions",
-              title: "Questions this consultation addresses",
+              title: "Questions this offering addresses",
               type: "array",
               of: [{ type: "string" }],
             }),
@@ -369,6 +387,13 @@ const siteSettings = defineType({
   type: "document",
   fields: [
     defineField({
+      name: "paymentQr",
+      title: "Payment QR code",
+      type: "imageData",
+      description:
+        "Upload or replace the UPI QR image shown below the payment badges on consultation pages. Clear the image to hide the QR code.",
+    }),
+    defineField({
       name: "navigation",
       title: "Main navigation",
       type: "array",
@@ -480,6 +505,14 @@ const credential = defineType({
     }),
     defineField({ name: "image", type: "imageData" }),
     defineField({ name: "order", title: "Display order", type: "number" }),
+    defineField({
+      name: "showOnHomepage",
+      title: "Show on homepage",
+      type: "boolean",
+      initialValue: false,
+      description:
+        "Feature this certificate or recognition in the homepage credentials section.",
+    }),
     defineField({ name: "id", type: "string", hidden: true }),
   ],
 });
@@ -529,6 +562,128 @@ const topic = defineType({
     defineField({ name: "icon", type: "string", hidden: true, readOnly: true }),
   ],
 });
+const babyName = defineType({
+  name: "babyName",
+  title: "Baby name",
+  type: "document",
+  fields: [
+    defineField({
+      name: "name",
+      type: "string",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "devanagari",
+      title: "Name in Devanagari",
+      type: "string",
+    }),
+    defineField({
+      name: "gender",
+      type: "string",
+      options: {
+        list: [
+          { title: "Boy", value: "boy" },
+          { title: "Girl", value: "girl" },
+          { title: "Unisex", value: "unisex" },
+        ],
+      },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "meaning",
+      title: "Meaning or traditional association",
+      type: "string",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "referenceUrl",
+      title: "Meaning reference",
+      type: "url",
+    }),
+    defineField({
+      name: "headword",
+      title: "Dictionary headword (SLP1)",
+      type: "string",
+    }),
+    defineField({ name: "id", type: "string", hidden: true }),
+    defineField({ name: "order", type: "number", hidden: true }),
+  ],
+  preview: { select: { title: "name", subtitle: "meaning" } },
+});
+const ramShalakha = defineType({
+  name: "ramShalakha",
+  title: "Ram Shalakha readings",
+  type: "document",
+  fields: [
+    defineField({
+      name: "readings",
+      title: "Nine traditional readings",
+      type: "array",
+      validation: (rule) =>
+        rule
+          .required()
+          .length(9)
+          .custom((value) => {
+            if (!value) return true;
+            const orders = value.map(
+              (item) => (item as { order?: number }).order,
+            );
+            return new Set(orders).size === 9 &&
+              orders.every(
+                (order) =>
+                  typeof order === "number" &&
+                  Number.isInteger(order) &&
+                  order >= 0 &&
+                  order <= 8,
+              )
+              ? true
+              : "Keep one reading for each identifier, from 0 to 8.";
+          }),
+      of: [
+        defineArrayMember({
+          name: "ramReading",
+          type: "object",
+          fields: [
+            defineField({
+              name: "id",
+              title: "Reading identifier",
+              type: "string",
+              readOnly: true,
+            }),
+            defineField({ name: "order", type: "number", readOnly: true }),
+            defineField({
+              name: "verse",
+              title: "Chaupai in Hindi",
+              type: "text",
+              rows: 2,
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "title",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "meaning",
+              title: "English meaning",
+              type: "text",
+              rows: 3,
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "reflection",
+              title: "Reflection",
+              type: "text",
+              rows: 3,
+              validation: (rule) => rule.required(),
+            }),
+          ],
+          preview: { select: { title: "title", subtitle: "verse" } },
+        }),
+      ],
+    }),
+  ],
+});
 export const schemaTypes = [
   imageData,
   contentImage,
@@ -539,7 +694,10 @@ export const schemaTypes = [
   credential,
   course,
   topic,
+  babyName,
+  ramShalakha,
   contentType("article", "Journal articles"),
   contentType("consultation", "Consultations"),
   contentType("remedy", "Traditional remedies"),
+  contentType("service", "Astrology services"),
 ];

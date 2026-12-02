@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ContentSummary } from "@/lib/types";
-import { articleTopics, consultationTopics, remedyTopics } from "@/lib/site";
+import { articleTopics, consultationTopics, remedyTopics, serviceTopics } from "@/lib/site";
 import { Icon } from "./icons";
 
 export function Eyebrow({
@@ -74,7 +74,7 @@ export function OfferingCard({
   item: ContentSummary;
   number?: number;
 }) {
-  const topic = [...consultationTopics, ...remedyTopics].find(
+  const topic = [...consultationTopics, ...remedyTopics, ...serviceTopics].find(
     (topic) => topic.slug === item.category,
   );
   return (
@@ -107,7 +107,7 @@ export function OfferingCard({
         <h3>{item.title}</h3>
         <p>{item.excerpt}</p>
         <span className="card-link">
-          Explore {item.type === "remedy" ? "remedy" : "consultation"}
+          Explore {item.type === "remedy" ? "remedy" : item.type === "service" ? "service" : "consultation"}
           <Icon name="arrow-up" size={18} />
         </span>
       </div>

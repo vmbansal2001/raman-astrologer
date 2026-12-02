@@ -9,9 +9,10 @@ const evidence = [];
 const content = await getPublishedContent();
 const consultation = content.find((entry) => entry.type === "consultation");
 const remedy = content.find((entry) => entry.type === "remedy");
+const service = content.find((entry) => entry.type === "service");
 assert(
-  consultation && remedy,
-  "Published consultation and remedy fixtures are required.",
+  consultation && remedy && service,
+  "Published consultation, service and remedy fixtures are required.",
 );
 const valid = {
   name: "Preview Visitor",
@@ -71,17 +72,19 @@ async function check(name, run) {
   evidence.push({ name, passed: true });
   console.log(`PASS ${name}`);
 }
-for (const type of ["consultation", "remedy", "course", "general"])
+for (const type of ["consultation", "service", "remedy", "course", "general"])
   await check(`${type} accepted only after provider confirmation`, async () => {
     await control("/__control", { mode: "success" });
     const offering =
-      type === "remedy"
-        ? remedy.id
-        : type === "course"
-          ? "course-basic"
-          : type === "general"
-            ? ""
-            : consultation.id;
+      type === "service"
+        ? service.id
+        : type === "remedy"
+          ? remedy.id
+          : type === "course"
+            ? "course-basic"
+            : type === "general"
+              ? ""
+              : consultation.id;
     const response = await submit({
       ...valid,
       type,
@@ -93,6 +96,15 @@ for (const type of ["consultation", "remedy", "course", "general"])
     const state = await control("/__state");
     assert.equal(state.requests, 1);
     assert.equal(state.accepted, 1);
+    if (type === "service") {
+      assert.equal(state.lastPayload.enquiry_type, "service");
+      assert.equal(state.lastPayload.offering, service.title);
+      assert.equal(
+        state.lastPayload.source_page,
+        `https://ramanastrologer.com${service.path}`,
+      );
+      assert.match(state.lastPayload._subject, /^Service enquiry/);
+    }
     if (type === "consultation")
       assert.equal(
         state.lastPayload.birth_time,
@@ -113,6 +125,8 @@ await check("validation stops invalid input before the provider", async () => {
     { ...valid, phone: "123" },
     { ...valid, type: "course", offering: "course-basic" },
     { ...valid, offering: "unknown-offering" },
+    { ...valid, offering: service.id },
+    { ...valid, type: "service", offering: consultation.id },
     { ...valid, website: "spam.example" },
   ]) {
     const response = await submit(payload);

@@ -8,6 +8,9 @@ import type { SiteSettings } from "@/lib/types";
 import { Icon, SunMark } from "./icons";
 
 export function SiteHeader({ settings = site }: { settings?: SiteSettings }) {
+  const headerPhone = settings.phone
+    .replace(/\s/g, "")
+    .match(/^(\+91)?(\d{4})(\d{3})(\d{3})$/);
   const navigation = settings.navigation?.length
     ? settings.navigation
     : defaultNavigation;
@@ -45,7 +48,9 @@ export function SiteHeader({ settings = site }: { settings?: SiteSettings }) {
           <span>Rooted in tradition. Guided by understanding.</span>
           <a href={`tel:${settings.phone.replaceAll(" ", "")}`}>
             <Icon name="phone" size={12} />
-            {settings.phone}
+            {headerPhone
+              ? headerPhone.slice(1).filter(Boolean).join(" ")
+              : settings.phone}
             <span className="announcement-place">· {settings.city}</span>
           </a>
         </div>
@@ -53,15 +58,17 @@ export function SiteHeader({ settings = site }: { settings?: SiteSettings }) {
       <header className="site-header">
         <div className="container header-inner">
           <Link
-            className="brand"
+            className="brand header-brand"
             href="/"
-            aria-label="Raman Astrologer home"
+            aria-label="Acharya Raman Kamra home"
             onClick={() => setOpen(false)}
           >
             <SunMark />
             <span>
-              <strong>RAMAN</strong>
-              <span className="brand-subtitle">VEDIC ASTROLOGER</span>
+              <strong>Acharya Raman Kamra</strong>
+              <span className="brand-subtitle">
+                Vedic Astrologer - 20+ years of experience
+              </span>
             </span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">

@@ -61,7 +61,7 @@ export default async function Contact({
             <em>with your question.</em>
           </>
         }
-        description="A little context is all you need to get started. Enquire about a consultation, a traditional remedy, or learning Vedic astrology."
+        description="A little context is all you need to get started. Enquire about a consultation, an astrology service, a traditional remedy, or learning Vedic astrology."
         breadcrumbs={[{ title: "Contact" }]}
       />
       <section className="section">

@@ -63,6 +63,7 @@ export function SiteFooter({ settings = site }: { settings?: SiteSettings }) {
             <div className="footer-column">
               <h3>Explore</h3>
               <Link href="/consultations/">Consultations</Link>
+              <Link href="/services/">Astrology services</Link>
               <Link href="/remedies/">Astrological remedies</Link>
               <Link href="/learn-astrology/">Learn astrology</Link>
               <Link href="/blog/">The knowledge journal</Link>

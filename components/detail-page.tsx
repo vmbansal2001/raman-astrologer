@@ -10,7 +10,13 @@ import { ArticleCard, OfferingCard, PageIntro } from "./ui";
 import { Icon } from "./icons";
 import { TrackedLink } from "./tracked-link";
 
-export async function DetailPage({ entry }: { entry: ContentEntry }) {
+export async function DetailPage({
+  entry,
+  children,
+}: {
+  entry: ContentEntry;
+  children?: React.ReactNode;
+}) {
   const [index, settings, profile] = await Promise.all([
     getContentIndex(),
     getSettings(),
@@ -18,11 +24,16 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
   ]);
   const article = entry.type === "article";
   const remedy = entry.type === "remedy";
+  const service = entry.type === "service";
+  const devotionalTool = service && entry.slug === "ram-shalakha";
+  const enquiryType = remedy ? "remedy" : service ? "service" : "consultation";
   const parent = article
     ? { title: "Articles", href: "/blog/" }
-    : remedy
-      ? { title: "Remedies", href: "/remedies/" }
-      : { title: "Consultations", href: "/consultations/" };
+    : service
+      ? { title: "Services", href: "/services/" }
+      : remedy
+        ? { title: "Remedies", href: "/remedies/" }
+        : { title: "Consultations", href: "/consultations/" };
   const related = index
     .filter(
       (item) =>
@@ -95,6 +106,29 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
           }}
         />
       )}
+      {service && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": devotionalTool ? "WebApplication" : "Service",
+            name: entry.title,
+            description: entry.excerpt,
+            url: absoluteUrl(entry.path),
+            ...(devotionalTool
+              ? {
+                  applicationCategory: "LifestyleApplication",
+                  operatingSystem: "Any",
+                }
+              : {
+                  provider: {
+                    "@type": "Person",
+                    name: settings.name,
+                    url: absoluteUrl("/about/"),
+                  },
+                }),
+          }}
+        />
+      )}
       <div className="detail-intro">
         <PageIntro
           eyebrow={entry.categoryTitle}
@@ -125,9 +159,15 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
             <div className="intro-actions">
               <Link
                 className="button"
-                href={enquiryLink(remedy ? "remedy" : "consultation", entry)}
+                href={
+                  devotionalTool
+                    ? "#ram-shalakha"
+                    : enquiryLink(enquiryType, entry)
+                }
               >
-                Enquire about {remedy ? "this remedy" : "a consultation"}
+                {devotionalTool
+                  ? "Open the chart"
+                  : `Enquire about ${remedy ? "this remedy" : service ? "this service" : "a consultation"}`}
                 <Icon name="arrow-up" size={18} />
               </Link>
               <TrackedLink
@@ -145,6 +185,7 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
       </div>
       <div className="container detail-layout">
         <article className="detail-main">
+          {children}
           {!article && entry.questions?.length > 0 && (
             <section className="questions-panel">
               <h2>Questions we can explore</h2>
@@ -167,7 +208,7 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
               from a qualified professional.
             </aside>
           )}
-          <ContentBody body={entry.body || []} />
+          <ContentBody body={entry.body || []} paymentQr={settings.paymentQr} />
           {article && (
             <div className="article-author">
               <Image
@@ -213,14 +254,13 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
             <p>
               {article
                 ? "Every chart has its own context. Bring your questions to a personal conversation with Acharya Raman."
-                : "Share what you would like to understand. We’ll discuss suitability, current fees, and arrangements with you personally."}
+                : devotionalTool
+                  ? "The devotional chart is free to use. For a personal astrology conversation, send an enquiry and we’ll discuss arrangements with you."
+                  : "Share what you would like to understand. We’ll discuss suitability, current fees, and arrangements with you personally."}
             </p>
             <Link
               className="button"
-              href={enquiryLink(
-                remedy ? "remedy" : "consultation",
-                article ? undefined : entry,
-              )}
+              href={enquiryLink(enquiryType, article ? undefined : entry)}
             >
               {article ? "Request a consultation" : "Make an enquiry"}
               <Icon name="arrow-up" size={16} />
@@ -236,7 +276,9 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
             </TrackedLink>
             <div className="sidebar-fees">
               <Icon name="shield" size={14} />
-              Enquire for fees · Arranged personally
+              {devotionalTool
+                ? "Free chart · No birth details needed"
+                : "Enquire for fees · Arranged personally"}
             </div>
           </div>
         </aside>
@@ -254,7 +296,15 @@ export async function DetailPage({ entry }: { entry: ContentEntry }) {
                     </>
                   ) : (
                     <>
-                      Related <em>{remedy ? "remedies" : "consultations"}.</em>
+                      Related{" "}
+                      <em>
+                        {remedy
+                          ? "remedies"
+                          : service
+                            ? "services"
+                            : "consultations"}
+                        .
+                      </em>
                     </>
                   )}
                 </h2>

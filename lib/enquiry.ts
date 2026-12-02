@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const enquiryTypes = [
   "consultation",
+  "service",
   "remedy",
   "course",
   "general",

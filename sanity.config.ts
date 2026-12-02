@@ -18,9 +18,11 @@ const contentLocations = defineLocations({
           doc?.path ||
           (doc?.type === "remedy"
             ? `/remedies/${doc?.category}/${doc?.slug}/`
-            : doc?.type === "consultation"
-              ? `/consultations/${doc?.slug}/`
-              : `/blog/${doc?.slug}/`),
+            : doc?.type === "service"
+              ? `/services/${doc?.slug}/`
+              : doc?.type === "consultation"
+                ? `/consultations/${doc?.slug}/`
+                : `/blog/${doc?.slug}/`),
       },
     ],
   }),
@@ -66,6 +68,15 @@ export default defineConfig({
               ),
             S.divider(),
             S.documentTypeListItem("consultation").title("Consultations"),
+            S.documentTypeListItem("service").title("Astrology services"),
+            S.documentTypeListItem("babyName").title("Baby names collection"),
+            S.listItem()
+              .title("Ram Shalakha readings")
+              .child(
+                S.document()
+                  .schemaType("ramShalakha")
+                  .documentId("ram-shalakha"),
+              ),
             S.documentTypeListItem("remedy").title("Traditional remedies"),
             S.documentTypeListItem("article").title("Knowledge journal"),
             S.documentTypeListItem("topic").title("Editorial topics"),
@@ -81,6 +92,9 @@ export default defineConfig({
           article: contentLocations,
           consultation: contentLocations,
           remedy: contentLocations,
+          service: contentLocations,
+          babyName: singleton("Baby names", "/services/baby-names/"),
+          ramShalakha: singleton("Ram Shalakha", "/services/ram-shalakha/"),
           siteSettings: singleton("Homepage", "/"),
           practitioner: singleton("About", "/about/"),
           credential: singleton("Recognition", "/about/#credentials"),

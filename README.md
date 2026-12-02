@@ -10,7 +10,7 @@ Use Node.js 24 (`.nvmrc` and `package.json`), install with `npm ci`, and copy `.
 
 ## Sanity
 
-The website uses **astrologer-raman (`xqbous5j`), dataset `production`**. It contains 41 consultations, 88 remedies, 566 educational articles, 99 shared image assets and 18 supporting records for settings, biography, credentials, course and editorial topics.
+The website uses **astrologer-raman (`xqbous5j`), dataset `production`**. It contains 41 consultations, 88 remedies, 566 educational articles, nine additional services, 48 baby names, nine Ram Shalakha readings, 99 migrated image assets plus the payment QR image, and supporting records for settings, biography, credentials, course and editorial topics.
 
 For local development or deployment, set:
 
@@ -21,6 +21,10 @@ For local development or deployment, set:
 The application does not need an Editor token. Studio uses the editor's authenticated Sanity session. Add exact local/deployment origins to Sanity CORS settings with credentials enabled for the embedded Studio.
 
 Open [Studio](http://localhost:3000/studio/) and sign in to edit. Published content drives the public website. Draft previews require verified preview secrets and are non-indexable; the SDK supplies the browser preview token only during verified draft mode. A content-service failure produces an error instead of resurrecting an old article. Search uses full substantive text in bounded cached requests. Build-time page discovery reads published routes directly from Sanity.
+
+The Services directory is at `/services/`. Edit its nine offerings under **Astrology services**, add names under **Baby names collection**, and edit the nine verses and reflections under **Ram Shalakha readings**. The initial collection contains 48 names with reference links. Service enquiries preserve the selected offering and allow optional birth details. Navigation is editable in **Website settings**. See [service references and content notes](docs/services-reference.md) for source coverage and chart mapping.
+
+The homepage features selected certificates and recognition from the same records used on About. Under **Qualifications & recognition**, enable **Show on homepage** and set the display order. Original-image lightboxes and captions are shared between both pages.
 
 The migration, private preview, Viewer write restrictions, publishing and unpublishing were verified against the connected project. Complete the owner's signed-in Studio authoring and visual-overlay check before launch.
 
@@ -37,12 +41,18 @@ The ongoing route checker reads current published content directly from Sanity a
 
 New images should be uploaded in Sanity Studio. Local image deduplication tools have been retired. The verified optimized-image backup is documented in `docs/migration-backup.md`.
 
+The application has no WordPress hosting or API dependency. The introduction video and poster are served from `public/videos/`; image files are stored in Sanity. VideoPress players and obsolete source-image URLs have been removed. The retained `/wp-content/` redirects and original content identifiers preserve older addresses without contacting WordPress. Existing YouTube embeds continue to use YouTube.
+
+### Payment QR code
+
+In Studio, open **Website settings → Payment QR code** to replace the uploaded UPI image and edit its alternative text. Publish the settings to update all 41 consultation pages that contain the Visa, Mastercard and PayUmoney badges. Clear the image to hide the QR section. The QR is served directly from Sanity, with a full-size image link, and is not copied into individual articles. The original local file has been moved to the private backup described in `docs/migration-backup.md`.
+
 ## Connect enquiry delivery
 
 1. Create the practice's Formspree form and verify `ramanjiastrologer@gmail.com` as its inbox destination.
 2. For the current server-forwarded integration, leave **Restrict to Domain** blank and disable Formspree's interactive reCAPTCHA. The server does not forward a browser `Referer` or CAPTCHA token. Keep provider spam filtering and the website's validation, honeypot and request guard active. See [domain restrictions](https://help.formspree.io/articles/form-and-project-settings/restrict-to-domain) and [CAPTCHA settings](https://help.formspree.io/articles/form-and-project-settings/recaptcha-settings).
 3. Set `FORMSPREE_FORM_ID` and `ENQUIRIES_ENABLED=true`.
-4. Confirm private inbox storage and notification email for consultation, remedy, course and general enquiries before enabling production submissions.
+4. Confirm private inbox storage and notification email for consultation, service, remedy, course and general enquiries before enabling production submissions.
 
 The form validates contact details, consent and offering IDs, preserves entered values on failure, and provides WhatsApp alternatives. Success requires confirmed provider acceptance. Ambiguous timeouts are not automatically retried. The bounded per-instance request guard supplements provider-wide spam controls.
 
@@ -80,5 +90,7 @@ postman simulation run postman/simulations/enquiries/enquiries.sim.yaml --proxy 
 Use a separate test-server process with the displayed temporary proxy/CA settings, `NODE_USE_ENV_PROXY=1`, `NO_PROXY=127.0.0.1,localhost`, `FORMSPREE_FORM_ID=preview-test`, and `ENQUIRIES_ENABLED=true`. Start production Next.js on port 3001, then run `npm run test:api`. Only `formspree.io` is intercepted; content still comes from Sanity. Keep test proxy/CA settings out of shell profiles and production settings. Git-ignored `test-results/` stores local evidence.
 
 ## Public launch
+
+Use Node.js 24, `npm ci` for installation and `npm run build` for Vercel. Copy the required values from `.env.example` into the Vercel project environment; the Editor/write token is not needed for deployment. Set Sanity CORS origins for the deployment and production domain. `.vercelignore` excludes local credentials, reference material, reports and development-only files from uploads.
 
 Follow the [launch checklist](docs/launch-checklist.md). Final editorial approval, live form delivery, the owner's Studio workflow check and domain cutover remain launch steps. The existing WordPress deployment is unchanged. Search performance and field Core Web Vitals require observation after deployment.

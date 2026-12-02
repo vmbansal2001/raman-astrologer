@@ -13,9 +13,9 @@ assumptions:
     status: supported
     claim: The real caller accepts only confirmed provider success and retains failure responses for other provider outcomes.
     reason: The built Next.js route was exercised through the Postman proxy, which intercepted actual outbound provider requests.
-    verification: All 13 HTTP integration scenarios passed on 2026-10-30, including four accepted enquiry types, validation, errors, rate limits and ambiguous timeouts. No live messages were sent. Evidence is in test-results/enquiries.json.
+    verification: All 13 HTTP integration scenarios passed on 2026-10-30. On 2026-12-02, all 14 scenarios passed against the production build, now covering five accepted enquiry types including service. Service name, canonical source URL and email subject were verified; mismatched service/consultation identifiers were rejected before provider access. Validation, errors, rate limits and ambiguous timeouts remained covered. Proxy logs confirmed outbound /f/preview-test interception. No live messages were sent. Evidence is in test-results/enquiries.json.
     source: app/api/enquiries/route.ts; scripts/test-enquiries.mjs; postman/mocks/formspree/default.js
-    updated_at: "2026-10-30"
+    updated_at: "2026-12-02"
 fingerprints:
   - id: initial-implementation
     date: "2026-10-30"

@@ -1,0 +1,24 @@
+# Local credentials, installed dependencies and generated output.
+.env*
+.git/
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+*.log
+**/.DS_Store
+
+# Development and audit material is kept in Git, outside the deployment upload.
+docs/
+tests/
+scripts/
+postman/
+test-results/
+coverage/
+playwright-report/
+AGENTS.md
+README.md
+
+# Retired source material must not return in a deployment.
+reference html pages/
+migration/

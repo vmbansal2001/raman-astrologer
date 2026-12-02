@@ -20,4 +20,5 @@ export interface Credential {
   description: string;
   image: ContentImage;
   order: number;
+  showOnHomepage?: boolean;
 }
